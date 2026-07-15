@@ -1,0 +1,97 @@
+version: 2
+
+project_name: gpm
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: gpm
+    main: ./cmd/gpm
+    binary: gpm
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - darwin
+      - linux
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ignore:
+      - goos: windows
+        goarch: arm64
+    ldflags:
+      - -s -w
+      - -X github.com/tarunawahyudi/gpm/internal/cli.Version={{.Version}}
+
+archives:
+  - id: gpm
+    formats: [tar.gz]
+    name_template: >-
+      {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files:
+      - README.md
+      - CHANGELOG.md
+      - LICENSE
+
+checksum:
+  name_template: "checksums.txt"
+
+changelog:
+  use: github
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^ci:"
+
+nfpms:
+  - id: gpm
+    package_name: gpm
+    vendor: gpm contributors
+    homepage: https://github.com/tarunawahyudi/gpm
+    maintainer: gpm contributors
+    description: Git Profile Manager — manage multiple git identities on one machine.
+    license: MIT
+    formats:
+      - deb
+      - rpm
+    bindir: /usr/bin
+
+brews:
+  - name: gpm
+    repository:
+      owner: tarunawahyudi
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+    directory: Formula
+    homepage: https://github.com/tarunawahyudi/gpm
+    description: Git Profile Manager — manage multiple git identities on one machine.
+    license: MIT
+    install: |
+      bin.install "gpm"
+    test: |
+      system "#{bin}/gpm", "version"
+
+scoops:
+  - name: gpm
+    repository:
+      owner: tarunawahyudi
+      name: scoop-bucket
+      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+    homepage: https://github.com/tarunawahyudi/gpm
+    description: Git Profile Manager — manage multiple git identities on one machine.
+    license: MIT
+
+release:
+  github:
+    owner: tarunawahyudi
+    name: gpm
+  extra_files:
+    - glob: ./scripts/install.sh
